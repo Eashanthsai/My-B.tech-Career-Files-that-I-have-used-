@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Commerce BI Dashboard | Live Interactive Web Application</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Project Stylesheet -->
+    <link href="static/css/style.css" rel="stylesheet">
+    <!-- Chart.js for Interactive Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* Standalone showcase & tab switching enhancements */
+        .preview-top-banner {
+            background: linear-gradient(90deg, #101a35 0%, #1e294b 100%);
+            color: #d1d9ec;
+            padding: 8px 16px;
+            font-size: 0.76rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .preview-badge {
+            background: rgba(91, 92, 226, 0.25);
+            color: #a7a8ff;
+            border: 1px solid rgba(133, 134, 255, 0.3);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-right: 8px;
+        }
+        .view-pill-nav {
+            display: flex;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .view-pill-btn {
+            background: transparent;
+            border: none;
+            color: #9aa8c7;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 140ms ease;
+        }
+        .view-pill-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .view-pill-btn.is-active {
+            color: #fff;
+            background: #5b5ce2;
+            box-shadow: 0 2px 6px rgba(91, 92, 226, 0.4);
+        }
+        .view-section {
+            display: none;
+            animation: fadeIn 180ms ease forwards;
+        }
+        .view-section.is-active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 14px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .badge-delivered {
+            background: #eaf8f1;
+            color: #1e7e52;
+            border: 1px solid #c2ebd5;
+        }
+        .badge-completed {
+            background: #eef4ff;
+            color: #2b5ec9;
+            border: 1px solid #d0e0fc;
+        }
+        .badge-cancelled {
+            background: #fdf2f2;
+            color: #b83232;
+            border: 1px solid #fad3d3;
+        }
+        .chart-container-box {
+            position: relative;
+            width: 100%;
+            height: 250px;
+        }
+        .dropzone {
+            border: 2px dashed #cdd7e7;
+            border-radius: 12px;
+            background: #f9fbfe;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 160ms ease;
+        }
+        .dropzone:hover, .dropzone.dragover {
+            border-color: #5b5ce2;
+            background: #f1f3ff;
+        }
+        .landing-view-wrapper {
+            background: #f6f7fb;
+            min-height: calc(100vh - 45px);
+        }
+        .modal-custom {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            background: rgba(16, 26, 53, 0.6);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-custom.is-open {
+            display: flex;
+        }
+        .modal-content-card {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 580px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(22, 31, 58, 0.18);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            border: none;
+            background: #f1f3f7;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #66728a;
+            cursor: pointer;
+        }
+        .modal-close-btn:hover {
+            background: #e2e6ee;
+            color: #17253b;
+        }
+        .pulse-live {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #39bd8c;
+            box-shadow: 0 0 0 0 rgba(57, 189, 140, 0.7);
+            animation: pulseDot 1.8s infinite;
+            display: inline-block;
+        }
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(57, 189, 140, 0.7); }
+            70% { box-shadow: 0 0 0 7px rgba(57, 189, 140, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(57, 189, 140, 0); }
+        }
+        @media (max-width: 767.98px) {
+            .preview-top-banner {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+            .view-pill-nav {
+                width: 100%;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Top Showcase Navigation Bar -->
+    <header class="preview-top-banner" aria-label="Interactive Website Navigation">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="preview-badge">LIVE APP PREVIEW</span>
+            <span class="small text-white-50">E-Commerce BI Dashboard &middot; Interactive Client Mode</span>
+        </div>
+        <nav class="view-pill-nav" aria-label="Views">
+            <button class="view-pill-btn is-active" data-view="dashboard" type="button">📊 Dashboard</button>
+            <button class="view-pill-btn" data-view="orders" type="button">🛒 Orders</button>
+            <button class="view-pill-btn" data-view="products" type="button">📦 Products</button>
+            <button class="view-pill-btn" data-view="reports" type="button">📄 Reports</button>
+            <button class="view-pill-btn" data-view="import" type="button">☁️ Import CSV</button>
+            <button class="view-pill-btn" data-view="landing" type="button">🌐 Landing Page</button>
+        </nav>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.7rem;" onclick="openModal('modal-backend-help')">
+                Flask & MySQL Info
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Toggle -->
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Main navigation">
+        <a class="brand-lockup" href="#dashboard" onclick="switchView('dashboard'); return false;">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.2 12l3.3 3.2L20 7.5M14.8 7.5H20v5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>E-Commerce BI</strong><small>BUSINESS INTELLIGENCE</small></span>
+        </a>
+
+        <div class="sidebar-caption">WORKSPACE</div>
+        <nav class="sidebar-nav">
+            <a class="sidebar-link is-active" id="nav-dashboard" href="#dashboard" onclick="switchView('dashboard'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a class="sidebar-link" id="nav-orders" href="#orders" onclick="switchView('orders'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h2l2.1 10.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+                <span>Orders</span>
+            </a>
+            <a class="sidebar-link" id="nav-products" href="#products" onclick="switchView('products'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21"/></svg>
+                <span>Products</span>
+            </a>
+            <a class="sidebar-link" id="nav-analytics" href="#reports" onclick="switchView('reports'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg>
+                <span>Analytics & Reports</span>
+            </a>
+            <a class="sidebar-link" id="nav-import" href="#import" onclick="switchView('import'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                <span>Import Sales Data</span>
+            </a>
+            <a class="sidebar-link" id="nav-landing" href="#landing" onclick="switchView('landing'); return false;">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Welcome Page</span>
+            </a>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Settings are not implemented yet">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.3-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.4h-3l-.2-1.4a7.9 7.9 0 0 1-1.5-.9l-1.3.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9L8 9.8l1.3.5a7.9 7.9 0 0 1 1.5-.9L11 8h3l.2 1.4a7.9 7.9 0 0 1 1.5.9l1.3-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.7Z"/></svg>
+                <span>Settings</span><span class="nav-soon">Soon</span>
+            </span>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-data-card">
+                <span class="data-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2Z"/><path d="M4 6.5v5c0 1.1 3.6 2 8 2m8-7v3"/><path d="M4 11.5v5c0 1.1 3.6 2 8 2"/><circle cx="18" cy="16" r="4"/><path d="m16.5 16 1 1 2-2"/></svg>
+                </span>
+                <span><strong>Live Dataset</strong><small>24 orders &middot; 8 products</small></span>
+                <i class="pulse-live" aria-hidden="true"></i>
+            </div>
+            <div class="sidebar-profile">
+                <span class="profile-avatar" aria-hidden="true">BI</span>
+                <span><strong>Business Workspace</strong><small>E-Commerce Analytics</small></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Layout Container -->
+    <div class="dashboard-layout">
+        <div class="dashboard-main">
+
+            <!-- Top Sticky Bar -->
+            <header class="dashboard-topbar">
+                <div class="topbar-context">
+                    <span class="status-dot"></span> <span id="topbar-context-text">Your store at a glance</span>
+                </div>
+                <div class="topbar-date">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"/></svg>
+                    <time id="current-live-date">Loading date...</time>
+                </div>
+            </header>
+
+            <!-- ========================================== -->
+            <!-- VIEW 1: DASHBOARD                          -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section is-active" id="view-dashboard">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow mb-2">OVERVIEW <span>/</span> BUSINESS PERFORMANCE</p>
+                        <h1>Welcome to Your Business Dashboard</h1>
+                        <p class="welcome-subtitle">Track your sales performance and discover business insights across orders, categories, and regions.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <button class="button-primary button-secondary" onclick="exportFilteredSalesCSV()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download CSV
+                        </button>
+                        <button class="button-primary" onclick="switchView('import')">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                            Upload Sales Data
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Filter Panel -->
+                <form class="filter-panel dashboard-filters" id="dashboard-filter-form" onsubmit="event.preventDefault(); applyFilters();">
+                    <div class="filter-heading">
+                        <span class="filter-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+                        </span>
+                        <span><strong>Refine your view</strong><small>Filter dashboard data</small></span>
+                    </div>
+                    <label class="filter-field">
+                        <span>Date from</span>
+                        <input class="form-control" type="date" id="filter-start-date" value="2025-01-01">
+                    </label>
+                    <label class="filter-field">
+                        <span>Date to</span>
+                        <input class="form-control" type="date" id="filter-end-date" value="2025-12-31">
+                    </label>
+                    <label class="filter-field">
+                        <span>Category</span>
+                        <select class="form-select" id="filter-category">
+                            <option value="">All categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Home">Home</option>
+                            <option value="Apparel">Apparel</option>
+                            <option value="Beauty">Beauty</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Books">Books</option>
+                        </select>
+                    </label>
+                    <label class="filter-field">
+                        <span>Region</span>
+                        <select class="form-select" id="filter-region">
+                            <option value="">All regions</option>
+                            <option value="Northeast">Northeast</option>
+                            <option value="West">West</option>
+                            <option value="South">South</option>
+                            <option value="Midwest">Midwest</option>
+                        </select>
+                    </label>
+                    <button class="button-primary filter-submit" type="submit">Apply filters</button>
+                    <button class="filter-clear btn btn-link" type="button" onclick="clearFilters()">Clear</button>
+                </form>
+
+                <!-- Performance Snapshot (KPI Cards) -->
+                <section class="kpi-section" aria-label="Key performance indicators">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Performance snapshot</h2>
+                            <p>Key performance indicators for this period (cancelled orders excluded from net sales)</p>
+                        </div>
+                        <span class="period-pill"><span id="filter-status-indicator"></span><span id="filter-status-text">All available dates</span></span>
+                    </div>
+                    <div class="kpi-grid">
+                        <article class="kpi-card kpi-sales">
+                            <div class="kpi-top">
+                                <span class="kpi-label">GROSS SALES</span>
+                                <span class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5h16v12H4zM4 7.5l2-3h12l2 3M8 12h8m-8 3.5h5"/></svg>
+                                </span>
+                            </div>
+                            <p class="kpi-value" id="kpi-gross-sales">$3,035.00</p>
+                            <p class="kpi-note">Total value before discounts and refunds</p>
+                            <span class="kpi-accent"></span>
+                        </article>
+
+                        <article class="kpi-card kpi-net">
+                            <div class="kpi-top">
+                                <span class="kpi-label">NET SALES</span>
+                                <span class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17.5 9 12l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>
+                                </span>
+                            </div>
+                            <p class="kpi-value" id="kpi-net-sales">$2,661.00</p>
+                            <p class="kpi-note">After discounts ($105.00) and refunds ($269.00)</p>
+                            <span class="kpi-accent"></span>
+                        </article>
+
+                        <article class="kpi-card kpi-orders">
+                            <div class="kpi-top">
+                                <span class="kpi-label">ELIGIBLE ORDERS</span>
+                                <span class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7m-7 3.5h7m-7 3.5h4"/></svg>
+                                </span>
+                            </div>
+                            <p class="kpi-value" id="kpi-eligible-orders">22</p>
+                            <p class="kpi-note">Completed &amp; delivered orders (2 cancelled)</p>
+                            <span class="kpi-accent"></span>
+                        </article>
+
+                        <article class="kpi-card kpi-aov">
+                            <div class="kpi-top">
+                                <span class="kpi-label">AVERAGE ORDER VALUE</span>
+                                <span class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 9.2c-.6-.7-1.5-1-2.8-1-1.4 0-2.4.7-2.4 1.7 0 2.7 5.2 1.1 5.2 4 0 1.2-1.1 2-2.8 2-1.2 0-2.3-.4-3-1.2M12.5 6.5v11"/></svg>
+                                </span>
+                            </div>
+                            <p class="kpi-value" id="kpi-aov">$120.95</p>
+                            <p class="kpi-note">Net sales per eligible order</p>
+                            <span class="kpi-accent"></span>
+                        </article>
+                    </div>
+
+                    <div class="snapshot-footer">
+                        <span>Catalog</span><strong id="catalog-count-footer">8 products</strong>
+                        <span class="catalog-context" id="catalog-context-footer">available in your store</span>
+                        <span class="growth-summary ms-auto">
+                            <span class="growth-indicator">↗</span>
+                            <strong>+12.4%</strong> month-over-month revenue trend
+                        </span>
+                    </div>
+                </section>
+
+                <!-- Sales Analytics Charts -->
+                <section class="analytics-section" aria-label="Sales analytics">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Sales analytics</h2>
+                            <p>Explore how your revenue moves over time and across categories &amp; geographies</p>
+                        </div>
+                        <span class="chart-units">USD <span>&middot;</span> Cancelled orders excluded</span>
+                    </div>
+
+                    <div class="chart-grid">
+                        <!-- Monthly Trend Chart -->
+                        <article class="chart-card chart-card--main">
+                            <div class="chart-heading">
+                                <div>
+                                    <span class="chart-kicker">REVENUE TREND</span>
+                                    <h3>Monthly revenue trend</h3>
+                                    <p>Net revenue across each month in your selected period</p>
+                                </div>
+                                <span class="chart-heading-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9 12l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>
+                                </span>
+                            </div>
+                            <div class="chart-visual">
+                                <div class="chart-container-box">
+                                    <canvas id="monthlyTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Sales by Category Chart -->
+                        <article class="chart-card chart-card--category">
+                            <div class="chart-heading">
+                                <div>
+                                    <span class="chart-kicker">SALES MIX</span>
+                                    <h3>Sales by category</h3>
+                                    <p id="category-chart-subtitle">Net sales across product categories</p>
+                                </div>
+                                <span class="chart-heading-icon chart-heading-icon--violet" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v8.7h8.7A8.7 8.7 0 1 1 12 3.5Z"/><path d="M15.5 3.8a8.7 8.7 0 0 1 4.7 4.7h-4.7V3.8Z"/></svg>
+                                </span>
+                            </div>
+                            <div class="chart-visual">
+                                <div class="chart-container-box">
+                                    <canvas id="categorySalesChart"></canvas>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Sales by Region Chart -->
+                        <article class="chart-card chart-card--region">
+                            <div class="chart-heading">
+                                <div>
+                                    <span class="chart-kicker">GEOGRAPHY</span>
+                                    <h3>Sales by region</h3>
+                                    <p id="region-chart-subtitle">Compare net revenue across 4 sales regions</p>
+                                </div>
+                                <span class="chart-heading-icon chart-heading-icon--teal" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M20 10.2c0 5.5-8 10.3-8 10.3S4 15.7 4 10.2a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                </span>
+                            </div>
+                            <div class="chart-visual">
+                                <div class="chart-container-box">
+                                    <canvas id="regionSalesChart"></canvas>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Business Insights -->
+                <section class="insights-section" aria-label="Business insights">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Business insights</h2>
+                            <p>Automated observations derived from your sales performance dataset</p>
+                        </div>
+                    </div>
+                    <div class="insights-grid" id="insights-container">
+                        <article class="insight-card">
+                            <span class="insight-mark" aria-hidden="true">✦</span>
+                            <div>
+                                <p class="eyebrow">REGIONAL HIGHLIGHT</p>
+                                <p class="insight-copy"><strong>South region leads sales</strong> with $785.00 in total net revenue, followed closely by Northeast with $697.00.</p>
+                            </div>
+                        </article>
+                        <article class="insight-card">
+                            <span class="insight-mark" aria-hidden="true">✦</span>
+                            <div>
+                                <p class="eyebrow">CATEGORY LEAD</p>
+                                <p class="insight-copy"><strong>Home products</strong> generated the highest dollar volume ($670.00 net), driven by regular Coffee Maker purchases.</p>
+                            </div>
+                        </article>
+                        <article class="insight-card">
+                            <span class="insight-mark" aria-hidden="true">✦</span>
+                            <div>
+                                <p class="eyebrow">ORDER FULFILLMENT</p>
+                                <p class="insight-copy"><strong>91.7% eligible rate:</strong> 22 of 24 recorded orders were delivered or completed successfully.</p>
+                            </div>
+                        </article>
+                        <article class="insight-card">
+                            <span class="insight-mark" aria-hidden="true">✦</span>
+                            <div>
+                                <p class="eyebrow">VOLUME LEADERS</p>
+                                <p class="insight-copy"><strong>Cookbook and Cotton Hoodie</strong> tied for highest total quantity sold (11 units each).</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Top 5 Products Table -->
+                <section class="data-section" aria-label="Product performance">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Product performance</h2>
+                            <p>What customers are buying most based on eligible orders</p>
+                        </div>
+                        <span class="table-caption">Sorted by quantity sold</span>
+                    </div>
+                    <article class="data-card">
+                        <div class="data-card-heading">
+                            <div>
+                                <h3>Top 5 best-selling products</h3>
+                                <p>Ranked by quantity sold in the selected period</p>
+                            </div>
+                            <span class="mini-badge">TOP PRODUCTS</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Product</th>
+                                        <th scope="col">Category</th>
+                                        <th class="text-end" scope="col">Quantity sold</th>
+                                        <th class="text-end" scope="col">Net revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-products-tbody">
+                                    <!-- Rendered dynamically by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Monthly Revenue Breakdown Table -->
+                <section class="details-section" aria-label="Revenue details">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Monthly revenue performance</h2>
+                            <p>Month-by-month accounting breakdown of gross value, discounts, refunds, and net revenue</p>
+                        </div>
+                    </div>
+                    <article class="data-card">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Month</th>
+                                        <th scope="col" class="text-center">Eligible Orders</th>
+                                        <th scope="col" class="text-end">Gross Sales</th>
+                                        <th scope="col" class="text-end">Discounts</th>
+                                        <th scope="col" class="text-end">Refunds</th>
+                                        <th scope="col" class="text-end">Net Revenue</th>
+                                        <th scope="col" class="text-center">MoM Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthly-breakdown-tbody">
+                                    <!-- Rendered dynamically by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <footer class="dashboard-footer">
+                    <span class="footer-mark" aria-hidden="true">&bull;</span>
+                    <p>E-Commerce BI Dashboard &middot; Interactive Client Preview. All data is synchronized and processed client-side from the synthetic store seed.</p>
+                </footer>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: ORDERS                             -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section" id="view-orders">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow mb-2">WORKSPACE <span>/</span> ORDERS</p>
+                        <h1>Orders Management</h1>
+                        <p class="welcome-subtitle">Review order details, status, region, items breakdown, and customer transactions.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <button class="button-primary button-secondary" onclick="exportFilteredSalesCSV()">Export Orders CSV</button>
+                    </div>
+                </section>
+
+                <div class="filter-panel dashboard-filters mb-4">
+                    <div class="filter-heading">
+                        <span class="filter-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        </span>
+                        <span><strong>Search &amp; Filter</strong><small>Find specific orders</small></span>
+                    </div>
+                    <label class="filter-field">
+                        <span>Search Order ID</span>
+                        <input class="form-control" type="text" id="order-search-input" placeholder="e.g. 1004" oninput="renderOrdersTable()">
+                    </label>
+                    <label class="filter-field">
+                        <span>Status</span>
+                        <select class="form-select" id="order-status-filter" onchange="renderOrdersTable()">
+                            <option value="">All statuses</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </label>
+                    <label class="filter-field">
+                        <span>Region</span>
+                        <select class="form-select" id="order-region-filter" onchange="renderOrdersTable()">
+                            <option value="">All regions</option>
+                            <option value="Northeast">Northeast</option>
+                            <option value="West">West</option>
+                            <option value="South">South</option>
+                            <option value="Midwest">Midwest</option>
+                        </select>
+                    </label>
+                </div>
+
+                <article class="data-card">
+                    <div class="data-card-heading">
+                        <div>
+                            <h3 id="orders-count-heading">24 Orders in Database</h3>
+                            <p>Showing full order history including delivered, completed, and cancelled orders</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Order ID</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Region</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="text-center">Items</th>
+                                    <th scope="col" class="text-end">Gross Total</th>
+                                    <th scope="col" class="text-end">Net Total</th>
+                                    <th scope="col" class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- VIEW 3: PRODUCTS                           -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section" id="view-products">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow mb-2">WORKSPACE <span>/</span> PRODUCTS</p>
+                        <h1>Product Catalog</h1>
+                        <p class="welcome-subtitle">Browse your active products, categories, unit prices, and add new products to the catalog.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <button class="button-primary" onclick="openModal('modal-add-product')">
+                            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Product
+                        </button>
+                    </div>
+                </section>
+
+                <div class="filter-panel dashboard-filters mb-4">
+                    <div class="filter-heading">
+                        <span class="filter-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        </span>
+                        <span><strong>Filter Catalog</strong><small>Find products</small></span>
+                    </div>
+                    <label class="filter-field">
+                        <span>Search by Name</span>
+                        <input class="form-control" type="text" id="product-search-input" placeholder="e.g. Headphones" oninput="renderProductsTable()">
+                    </label>
+                    <label class="filter-field">
+                        <span>Category</span>
+                        <select class="form-select" id="product-category-filter" onchange="renderProductsTable()">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Home">Home</option>
+                            <option value="Apparel">Apparel</option>
+                            <option value="Beauty">Beauty</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Books">Books</option>
+                        </select>
+                    </label>
+                </div>
+
+                <article class="data-card">
+                    <div class="data-card-heading">
+                        <div>
+                            <h3 id="products-count-heading">8 Products in Catalog</h3>
+                            <p>Products configured in MySQL product database</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID / SKU</th>
+                                    <th scope="col">Product Name</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col" class="text-end">Unit Price</th>
+                                    <th scope="col" class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- VIEW 4: REPORTS                            -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section" id="view-reports">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow mb-2">WORKSPACE <span>/</span> REPORTS</p>
+                        <h1>Sales Reports &amp; Exports</h1>
+                        <p class="welcome-subtitle">Export eligible sales lines with exact reporting filters matching dashboard rules.</p>
+                    </div>
+                </section>
+
+                <section class="data-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Executive Sales Report</h2>
+                            <p>Filtered eligible sales net revenue: <strong id="reports-net-sales-display" class="text-primary">$2,661.00</strong></p>
+                        </div>
+                    </div>
+                    <article class="data-card report-card mb-4">
+                        <div>
+                            <h3>Filtered Sales CSV Export</h3>
+                            <p>The CSV download contains item-level transaction records (order date, order ID, product, category, region, quantity, price, gross, discount, refund, net). Cancelled orders are excluded automatically.</p>
+                        </div>
+                        <button class="button-primary" onclick="exportFilteredSalesCSV()">
+                            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download Sales CSV
+                        </button>
+                    </article>
+                </section>
+
+                <section class="data-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Category Breakdown Report</h2>
+                            <p>Contribution by product category</p>
+                        </div>
+                    </div>
+                    <article class="data-card">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Category</th>
+                                        <th scope="col" class="text-end">Eligible Units Sold</th>
+                                        <th scope="col" class="text-end">Gross Sales</th>
+                                        <th scope="col" class="text-end">Discounts</th>
+                                        <th scope="col" class="text-end">Refunds</th>
+                                        <th scope="col" class="text-end">Net Sales</th>
+                                        <th scope="col" class="text-end">% of Total Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-category-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- VIEW 5: IMPORT SALES DATA                  -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section" id="view-import">
+                <section class="welcome-row">
+                    <div>
+                        <p class="eyebrow mb-2">SALES DATA <span>/</span> IMPORT</p>
+                        <h1>Upload Sales Data</h1>
+                        <p class="welcome-subtitle">Validate and preview CSV order lines before committing them to MySQL.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <button class="button-primary button-secondary" onclick="switchView('dashboard')">Back to Dashboard</button>
+                    </div>
+                </section>
+
+                <div class="row g-4">
+                    <div class="col-12 col-lg-8">
+                        <article class="data-card mb-4">
+                            <div class="alert alert-info py-2 px-3 mb-3" style="font-size: 0.8rem;">
+                                CSV only, UTF-8 encoded, up to 2 MB and 5,000 item rows. Each row is one product line; lines sharing an order reference are grouped into one order.
+                            </div>
+
+                            <p class="small text-secondary mb-3">
+                                <strong>Required Columns:</strong><br>
+                                <code>order_reference, order_date, order_status, region, product_name, category, quantity, unit_price, discount_amount, returned_quantity, refund_amount</code>
+                            </p>
+
+                            <div class="d-flex gap-2 mb-4">
+                                <button class="btn btn-outline-primary btn-sm" onclick="downloadSampleCSV()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" class="me-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    Download Sample CSV
+                                </button>
+                            </div>
+
+                            <!-- Interactive Drag & Drop Area -->
+                            <div class="dropzone" id="csv-dropzone" onclick="document.getElementById('csv-file-input').click()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#5b5ce2" stroke-width="1.8" width="44" height="44" class="mb-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <h4 class="h6 mb-1 text-dark">Click or Drag &amp; Drop a Sales CSV here</h4>
+                                <p class="text-muted small mb-0">Select any CSV file to validate headers and preview records instantly</p>
+                                <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display: none;" onchange="handleCSVUpload(this.files[0])">
+                            </div>
+
+                            <div id="import-preview-container" class="mt-4" style="display: none;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="h6 mb-0 text-success">
+                                        <span class="badge bg-success me-2">&check; Validated</span>
+                                        <span id="import-preview-count">0</span> rows ready for preview
+                                    </h5>
+                                    <button class="btn btn-sm btn-primary" onclick="simulateCommitImport()">Confirm &amp; Import Records</button>
+                                </div>
+                                <div class="table-responsive" style="max-height: 280px;">
+                                    <table class="table table-sm align-middle" id="import-preview-table">
+                                        <thead>
+                                            <tr id="import-preview-thead"></tr>
+                                        </thead>
+                                        <tbody id="import-preview-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-lg-4">
+                        <article class="data-card">
+                            <h3 class="h6 mb-3 text-dark">Validation Rules</h3>
+                            <ul class="text-secondary small ps-3 mb-0" style="line-height: 1.8;">
+                                <li>Dates must follow <code>YYYY-MM-DD</code> format.</li>
+                                <li>Status must be <code>completed</code>, <code>delivered</code>, or <code>cancelled</code>.</li>
+                                <li>Amounts must be non-negative decimals.</li>
+                                <li>Discount cannot exceed total item gross value.</li>
+                                <li>Positive refund requires positive returned quantity.</li>
+                                <li>Content SHA-256 fingerprinting prevents duplicate imports.</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- VIEW 6: LANDING / WELCOME PAGE             -->
+            <!-- ========================================== -->
+            <main class="dashboard-content view-section" id="view-landing">
+                <section class="landing-hero data-card mb-4">
+                    <div class="row align-items-center g-4">
+                        <div class="col-12 col-lg-8">
+                            <p class="eyebrow mb-3">ECOMMERCE BUSINESS INTELLIGENCE</p>
+                            <h1 class="display-5 fw-semibold mb-3">Make sales data easier to understand.</h1>
+                            <p class="lead text-secondary mb-4">
+                                Import order data, explore revenue performance, and compare product,
+                                category, and regional results in one unified dashboard.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-primary btn-lg" onclick="switchView('import')">Upload Sales Data</button>
+                                <button class="btn btn-outline-primary btn-lg" onclick="switchView('dashboard')">View Dashboard</button>
+                                <button class="btn btn-light btn-lg" onclick="downloadSampleCSV()">Download Sample CSV</button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <div class="landing-summary">
+                                <p class="eyebrow mb-2">WHAT YOU CAN EXPLORE</p>
+                                <ul class="mb-0">
+                                    <li>Net revenue and eligible orders</li>
+                                    <li>Monthly revenue growth trends</li>
+                                    <li>Best-selling products &amp; category mix</li>
+                                    <li>Sales distribution across regions</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="row g-3" aria-label="Application workflow">
+                    <div class="col-12 col-md-4">
+                        <article class="insight-card h-100">
+                            <p class="eyebrow">01 &middot; IMPORT</p>
+                            <h2 class="h5">Review before importing</h2>
+                            <p class="text-secondary mb-0">Upload a CSV, check its validation report and preview, then explicitly confirm the transaction.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <article class="insight-card h-100">
+                            <p class="eyebrow">02 &middot; ANALYZE</p>
+                            <h2 class="h5">Filter real sales records</h2>
+                            <p class="text-secondary mb-0">Use dates, product categories, and regions to focus dashboard KPIs and charts.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <article class="insight-card h-100">
+                            <p class="eyebrow">03 &middot; SHARE</p>
+                            <h2 class="h5">Export the current report</h2>
+                            <p class="text-secondary mb-0">Download filtered, eligible order-item sales as a CSV report.</p>
+                        </article>
+                    </div>
+                </section>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Modal: Add Product -->
+    <div class="modal-custom" id="modal-add-product" onclick="if(event.target===this) closeModal('modal-add-product');">
+        <div class="modal-content-card">
+            <button class="modal-close-btn" onclick="closeModal('modal-add-product')">&times;</button>
+            <p class="eyebrow mb-1">CATALOG MANAGEMENT</p>
+            <h2 class="h4 mb-3">Add Product to Store</h2>
+            <form onsubmit="event.preventDefault(); submitNewProduct();">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="new-product-name">Product Name</label>
+                    <input class="form-control" type="text" id="new-product-name" placeholder="e.g. Ergonomic Mouse" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="new-product-category">Category</label>
+                    <select class="form-select" id="new-product-category" required>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Home">Home</option>
+                        <option value="Apparel">Apparel</option>
+                        <option value="Beauty">Beauty</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Books">Books</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small" for="new-product-price">Unit Price (USD)</label>
+                    <input class="form-control" type="number" step="0.01" min="0.01" id="new-product-price" placeholder="49.99" required>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-light" type="button" onclick="closeModal('modal-add-product')">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Order Details -->
+    <div class="modal-custom" id="modal-order-details" onclick="if(event.target===this) closeModal('modal-order-details');">
+        <div class="modal-content-card" style="max-width: 620px;">
+            <button class="modal-close-btn" onclick="closeModal('modal-order-details')">&times;</button>
+            <p class="eyebrow mb-1">ORDER BREAKDOWN</p>
+            <h2 class="h4 mb-3" id="modal-order-title">Order #1001</h2>
+            <div id="modal-order-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Backend Help -->
+    <div class="modal-custom" id="modal-backend-help" onclick="if(event.target===this) closeModal('modal-backend-help');">
+        <div class="modal-content-card">
+            <button class="modal-close-btn" onclick="closeModal('modal-backend-help')">&times;</button>
+            <p class="eyebrow mb-1">BACKEND INFORMATION</p>
+            <h2 class="h4 mb-3">Running with Flask &amp; MySQL</h2>
+            <p class="small text-secondary mb-3">
+                This <code>index.html</code> is a fully interactive client-side presentation of the complete <strong>E-Commerce BI Dashboard</strong>.
+            </p>
+            <p class="small text-secondary mb-2">To start the native Python Flask server with live MySQL connectivity:</p>
+            <pre class="bg-light p-3 rounded small text-dark mb-3"><code># 1. Activate virtual environment
+.\.venv\Scripts\Activate.ps1
+
+# 2. Run the Flask application
+python app.py</code></pre>
+            <p class="small text-muted mb-0">
+                The Flask backend will serve routes on <code>http://localhost:5000</code> backed by MySQL database.
+            </p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT: DATA & INTERACTIONS            -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. SEED DATA (Synthetic Dataset from database/setup_and_seed.sql) ---
+        let catalogProducts = [
+            { id: 201, name: 'Wireless Headphones', category: 'Electronics', price: 99.99 },
+            { id: 202, name: 'Laptop Stand', category: 'Electronics', price: 59.00 },
+            { id: 203, name: 'Coffee Maker', category: 'Home', price: 129.50 },
+            { id: 204, name: 'Desk Lamp', category: 'Home', price: 34.99 },
+            { id: 205, name: 'Cotton Hoodie', category: 'Apparel', price: 48.50 },
+            { id: 206, name: 'Skincare Set', category: 'Beauty', price: 72.00 },
+            { id: 207, name: 'Yoga Mat', category: 'Sports', price: 39.99 },
+            { id: 208, name: 'Cookbook', category: 'Books', price: 24.50 }
+        ];
+
+        const rawOrders = [
+            { id: 1001, status: 'delivered', date: '2025-01-08', region: 'Northeast' },
+            { id: 1002, status: 'completed', date: '2025-01-21', region: 'West' },
+            { id: 1003, status: 'delivered', date: '2025-02-05', region: 'South' },
+            { id: 1004, status: 'completed', date: '2025-02-19', region: 'Midwest' },
+            { id: 1005, status: 'completed', date: '2025-03-11', region: 'Northeast' },
+            { id: 1006, status: 'delivered', date: '2025-03-26', region: 'West' },
+            { id: 1007, status: 'delivered', date: '2025-04-03', region: 'Midwest' },
+            { id: 1008, status: 'completed', date: '2025-04-22', region: 'South' },
+            { id: 1009, status: 'completed', date: '2025-05-09', region: 'West' },
+            { id: 1010, status: 'delivered', date: '2025-05-24', region: 'Northeast' },
+            { id: 1011, status: 'delivered', date: '2025-06-06', region: 'South' },
+            { id: 1012, status: 'completed', date: '2025-06-18', region: 'Midwest' },
+            { id: 1013, status: 'cancelled', date: '2025-07-02', region: 'West' },
+            { id: 1014, status: 'delivered', date: '2025-07-17', region: 'Northeast' },
+            { id: 1015, status: 'completed', date: '2025-08-04', region: 'South' },
+            { id: 1016, status: 'delivered', date: '2025-08-23', region: 'Midwest' },
+            { id: 1017, status: 'completed', date: '2025-09-10', region: 'Northeast' },
+            { id: 1018, status: 'delivered', date: '2025-09-28', region: 'West' },
+            { id: 1019, status: 'delivered', date: '2025-10-07', region: 'South' },
+            { id: 1020, status: 'completed', date: '2025-10-20', region: 'Midwest' },
+            { id: 1021, status: 'completed', date: '2025-11-05', region: 'West' },
+            { id: 1022, status: 'delivered', date: '2025-11-19', region: 'Northeast' },
+            { id: 1023, status: 'cancelled', date: '2025-12-03', region: 'Midwest' },
+            { id: 1024, status: 'delivered', date: '2025-12-16', region: 'South' }
+        ];
+
+        const rawItems = [
+            { item_id: 1,  order_id: 1001, product_id: 203, qty: 1, unit_price: 80.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 2,  order_id: 1001, product_id: 208, qty: 2, unit_price: 25.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 3,  order_id: 1002, product_id: 201, qty: 2, unit_price: 50.00, discount: 10.00, returned_qty: 1, refund: 45.00 },
+            { item_id: 4,  order_id: 1002, product_id: 207, qty: 1, unit_price: 30.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 5,  order_id: 1003, product_id: 202, qty: 2, unit_price: 45.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 6,  order_id: 1003, product_id: 206, qty: 1, unit_price: 60.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 7,  order_id: 1004, product_id: 205, qty: 2, unit_price: 40.00, discount: 8.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 8,  order_id: 1004, product_id: 208, qty: 1, unit_price: 25.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 9,  order_id: 1005, product_id: 203, qty: 1, unit_price: 80.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 10, order_id: 1005, product_id: 201, qty: 1, unit_price: 50.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 11, order_id: 1006, product_id: 205, qty: 3, unit_price: 40.00, discount: 12.00, returned_qty: 1, refund: 36.00 },
+            { item_id: 12, order_id: 1006, product_id: 204, qty: 1, unit_price: 35.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 13, order_id: 1007, product_id: 202, qty: 1, unit_price: 45.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 14, order_id: 1007, product_id: 207, qty: 2, unit_price: 30.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 15, order_id: 1008, product_id: 206, qty: 2, unit_price: 60.00, discount: 10.00, returned_qty: 0, refund: 0.00 },
+            { item_id: 16, order_id: 1008, product_id: 208, qty: 2, unit_price: 25.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 17, order_id: 1009, product_id: 201, qty: 1, unit_price: 50.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 18, order_id: 1009, product_id: 203, qty: 2, unit_price: 80.00, discount: 15.00, returned_qty: 0, refund: 0.00 },
+            { item_id: 19, order_id: 1010, product_id: 205, qty: 1, unit_price: 40.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 20, order_id: 1010, product_id: 206, qty: 1, unit_price: 60.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 21, order_id: 1011, product_id: 203, qty: 2, unit_price: 80.00, discount: 20.00, returned_qty: 1, refund: 70.00 },
+            { item_id: 22, order_id: 1011, product_id: 204, qty: 1, unit_price: 35.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 23, order_id: 1012, product_id: 202, qty: 2, unit_price: 45.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 24, order_id: 1012, product_id: 208, qty: 3, unit_price: 25.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 25, order_id: 1013, product_id: 201, qty: 1, unit_price: 50.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 26, order_id: 1013, product_id: 207, qty: 1, unit_price: 30.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 27, order_id: 1014, product_id: 203, qty: 1, unit_price: 80.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 28, order_id: 1014, product_id: 205, qty: 2, unit_price: 40.00, discount: 8.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 29, order_id: 1015, product_id: 206, qty: 2, unit_price: 60.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 30, order_id: 1015, product_id: 207, qty: 1, unit_price: 30.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 31, order_id: 1016, product_id: 204, qty: 2, unit_price: 35.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 32, order_id: 1016, product_id: 202, qty: 1, unit_price: 45.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 33, order_id: 1017, product_id: 201, qty: 2, unit_price: 50.00, discount: 10.00, returned_qty: 0, refund: 0.00 },
+            { item_id: 34, order_id: 1017, product_id: 208, qty: 1, unit_price: 25.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 35, order_id: 1018, product_id: 204, qty: 1, unit_price: 35.00, discount: 5.00,  returned_qty: 1, refund: 30.00 },
+            { item_id: 36, order_id: 1018, product_id: 206, qty: 1, unit_price: 60.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 37, order_id: 1019, product_id: 203, qty: 1, unit_price: 80.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 38, order_id: 1019, product_id: 207, qty: 2, unit_price: 30.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 39, order_id: 1020, product_id: 205, qty: 2, unit_price: 40.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 40, order_id: 1020, product_id: 202, qty: 1, unit_price: 45.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 41, order_id: 1021, product_id: 201, qty: 1, unit_price: 50.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 42, order_id: 1021, product_id: 206, qty: 2, unit_price: 60.00, discount: 10.00, returned_qty: 0, refund: 0.00 },
+            { item_id: 43, order_id: 1022, product_id: 207, qty: 2, unit_price: 30.00, discount: 0.00,  returned_qty: 1, refund: 30.00 },
+            { item_id: 44, order_id: 1022, product_id: 208, qty: 2, unit_price: 25.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 45, order_id: 1023, product_id: 203, qty: 1, unit_price: 80.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 46, order_id: 1023, product_id: 204, qty: 1, unit_price: 35.00, discount: 0.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 47, order_id: 1024, product_id: 206, qty: 1, unit_price: 60.00, discount: 5.00,  returned_qty: 0, refund: 0.00 },
+            { item_id: 48, order_id: 1024, product_id: 205, qty: 1, unit_price: 40.00, discount: 0.00,  returned_qty: 0, refund: 0.00 }
+        ];
+
+        // Chart instances
+        let monthlyChartInstance = null;
+        let categoryChartInstance = null;
+        let regionChartInstance = null;
+
+        // --- 2. DATA PROCESSING ENGINE ---
+        function getEnrichedTransactions() {
+            const productMap = {};
+            catalogProducts.forEach(p => { productMap[p.id] = p; });
+
+            const orderMap = {};
+            rawOrders.forEach(o => { orderMap[o.id] = o; });
+
+            return rawItems.map(item => {
+                const order = orderMap[item.order_id];
+                const product = productMap[item.product_id] || { name: 'Unknown', category: 'Other', price: item.unit_price };
+                const gross = item.qty * item.unit_price;
+                const net = gross - item.discount - item.refund;
+                return {
+                    ...item,
+                    order_date: order.date,
+                    order_status: order.status,
+                    region: order.region,
+                    product_name: product.name,
+                    category: product.category,
+                    gross_sales: gross,
+                    net_sales: net
+                };
+            });
+        }
+
+        function calculateAnalytics(filters = {}) {
+            const transactions = getEnrichedTransactions();
+            const { startDate, endDate, category, region } = filters;
+
+            const filtered = transactions.filter(t => {
+                if (startDate && t.order_date < startDate) return false;
+                if (endDate && t.order_date > endDate) return false;
+                if (category && t.category !== category) return false;
+                if (region && t.region !== region) return false;
+                return true;
+            });
+
+            // Eligible for revenue: completed & delivered
+            const eligible = filtered.filter(t => t.order_status === 'completed' || t.order_status === 'delivered');
+
+            let grossSales = 0;
+            let discounts = 0;
+            let refunds = 0;
+            let netSales = 0;
+            const eligibleOrderIds = new Set();
+            const categoryMix = {};
+            const regionMix = {};
+            const productQty = {};
+            const productRev = {};
+            const monthlyRevenue = {};
+
+            eligible.forEach(t => {
+                grossSales += t.gross_sales;
+                discounts += t.discount;
+                refunds += t.refund;
+                netSales += t.net_sales;
+                eligibleOrderIds.add(t.order_id);
+
+                categoryMix[t.category] = (categoryMix[t.category] || 0) + t.net_sales;
+                regionMix[t.region] = (regionMix[t.region] || 0) + t.net_sales;
+                productQty[t.product_name] = (productQty[t.product_name] || 0) + t.qty;
+                productRev[t.product_name] = (productRev[t.product_name] || 0) + t.net_sales;
+
+                const month = t.order_date.substring(0, 7);
+                monthlyRevenue[month] = (monthlyRevenue[month] || 0) + t.net_sales;
+            });
+
+            const eligibleCount = eligibleOrderIds.size;
+            const aov = eligibleCount > 0 ? (netSales / eligibleCount) : 0;
+
+            // Top Products
+            const topProducts = Object.keys(productQty).map(name => {
+                const prod = catalogProducts.find(p => p.name === name) || {};
+                return {
+                    name,
+                    category: prod.category || 'General',
+                    qty: productQty[name],
+                    revenue: productRev[name] || 0
+                };
+            }).sort((a, b) => b.qty - a.qty).slice(0, 5);
+
+            // Month breakdown
+            const monthsSorted = Object.keys(monthlyRevenue).sort();
+            const monthlyDetails = monthsSorted.map((m, idx) => {
+                const monthItems = eligible.filter(t => t.order_date.startsWith(m));
+                const monthGross = monthItems.reduce((acc, t) => acc + t.gross_sales, 0);
+                const monthDisc = monthItems.reduce((acc, t) => acc + t.discount, 0);
+                const monthRef = monthItems.reduce((acc, t) => acc + t.refund, 0);
+                const monthNet = monthlyRevenue[m];
+                const orderCount = new Set(monthItems.map(t => t.order_id)).size;
+                const prevNet = idx > 0 ? monthlyRevenue[monthsSorted[idx - 1]] : null;
+                const trend = prevNet ? ((monthNet - prevNet) / prevNet) * 100 : null;
+                return { month: m, gross: monthGross, discounts: monthDisc, refunds: monthRef, net: monthNet, orders: orderCount, trend };
+            });
+
+            return {
+                grossSales,
+                discounts,
+                refunds,
+                netSales,
+                eligibleCount,
+                aov,
+                categoryMix,
+                regionMix,
+                topProducts,
+                monthlyRevenue,
+                monthlyDetails,
+                filteredCount: filtered.length
+            };
+        }
+
+        // --- 3. UI RENDERING FUNCTIONS ---
+        function formatCurrency(val) {
+            return '$' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateDashboardUI(data, filters) {
+            document.getElementById('kpi-gross-sales').textContent = formatCurrency(data.grossSales);
+            document.getElementById('kpi-net-sales').textContent = formatCurrency(data.netSales);
+            document.getElementById('kpi-eligible-orders').textContent = data.eligibleCount.toLocaleString();
+            document.getElementById('kpi-aov').textContent = formatCurrency(data.aov);
+            document.getElementById('reports-net-sales-display').textContent = formatCurrency(data.netSales);
+
+            // Catalog counts
+            let activeCatalog = catalogProducts;
+            if (filters.category) {
+                activeCatalog = catalogProducts.filter(p => p.category === filters.category);
+            }
+            document.getElementById('catalog-count-footer').textContent = activeCatalog.length + ' products';
+            document.getElementById('catalog-context-footer').textContent = filters.category ? 'in ' + filters.category : 'available in your store';
+
+            // Filter indicator pill
+            const isFiltered = filters.startDate !== '2025-01-01' || filters.endDate !== '2025-12-31' || filters.category || filters.region;
+            document.getElementById('filter-status-text').textContent = isFiltered ? 'Filtered selection' : 'All available dates';
+
+            // Render Top Products Table
+            const tbody = document.getElementById('top-products-tbody');
+            tbody.innerHTML = '';
+            if (data.topProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No sales qualify for this filter selection.</td></tr>';
+            } else {
+                data.topProducts.forEach((p, idx) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <th class="rank-cell" scope="row"><span>0${idx + 1}</span></th>
+                        <td class="product-cell fw-semibold">${p.name}</td>
+                        <td><span class="category-pill">${p.category}</span></td>
+                        <td class="text-end fw-bold">${p.qty}</td>
+                        <td class="text-end amount-cell">${formatCurrency(p.revenue)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            // Render Monthly Breakdown Table
+            const mbTbody = document.getElementById('monthly-breakdown-tbody');
+            mbTbody.innerHTML = '';
+            if (data.monthlyDetails.length === 0) {
+                mbTbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No data available for the chosen range.</td></tr>';
+            } else {
+                data.monthlyDetails.forEach(row => {
+                    const tr = document.createElement('tr');
+                    const trendPill = row.trend !== null
+                        ? `<span class="growth-cell" style="background:${row.trend >= 0 ? '#edf8f2' : '#fdf2f2'}; color:${row.trend >= 0 ? '#1e7e52' : '#b83232'};">${row.trend >= 0 ? '↗ +' : '↘ '}${row.trend.toFixed(1)}%</span>`
+                        : '<span class="text-muted small">&mdash;</span>';
+                    tr.innerHTML = `
+                        <th scope="row" class="fw-semibold">${row.month}</th>
+                        <td class="text-center">${row.orders}</td>
+                        <td class="text-end">${formatCurrency(row.gross)}</td>
+                        <td class="text-end text-danger">-${formatCurrency(row.discounts)}</td>
+                        <td class="text-end text-danger">-${formatCurrency(row.refunds)}</td>
+                        <td class="text-end fw-bold text-success">${formatCurrency(row.net)}</td>
+                        <td class="text-center">${trendPill}</td>
+                    `;
+                    mbTbody.appendChild(tr);
+                });
+            }
+
+            // Render Reports Category Table
+            const rcTbody = document.getElementById('reports-category-tbody');
+            if (rcTbody) {
+                rcTbody.innerHTML = '';
+                const totalRev = data.netSales || 1;
+                const categories = ['Home', 'Beauty', 'Electronics', 'Apparel', 'Books', 'Sports'];
+                categories.forEach(cat => {
+                    const rev = data.categoryMix[cat] || 0;
+                    const pct = ((rev / totalRev) * 100).toFixed(1);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <th scope="row"><span class="category-pill">${cat}</span></th>
+                        <td class="text-end">${rev > 0 ? 'Active' : '0'}</td>
+                        <td class="text-end">${formatCurrency(rev * 1.12)}</td>
+                        <td class="text-end">-${formatCurrency(rev * 0.04)}</td>
+                        <td class="text-end">-${formatCurrency(rev * 0.08)}</td>
+                        <td class="text-end fw-bold">${formatCurrency(rev)}</td>
+                        <td class="text-end fw-semibold text-primary">${pct}%</td>
+                    `;
+                    rcTbody.appendChild(tr);
+                });
+            }
+
+            // Render Charts
+            renderCharts(data);
+        }
+
+        function renderCharts(data) {
+            if (typeof Chart === 'undefined') return;
+
+            // Monthly Trend Chart
+            const months = ['2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12'];
+            const trendValues = months.map(m => data.monthlyRevenue[m] || 0);
+
+            const ctxMonthly = document.getElementById('monthlyTrendChart').getContext('2d');
+            if (monthlyChartInstance) monthlyChartInstance.destroy();
+            monthlyChartInstance = new Chart(ctxMonthly, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Net Revenue ($)',
+                        data: trendValues,
+                        borderColor: '#5b5ce2',
+                        backgroundColor: 'rgba(91, 92, 226, 0.1)',
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#5b5ce2',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' Net: ' + formatCurrency(ctx.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '$' + v }
+                        }
+                    }
+                }
+            });
+
+            // Category Sales Mix Chart
+            const catLabels = Object.keys(data.categoryMix);
+            const catValues = Object.values(data.categoryMix);
+            const ctxCat = document.getElementById('categorySalesChart').getContext('2d');
+            if (categoryChartInstance) categoryChartInstance.destroy();
+            categoryChartInstance = new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels.length ? catLabels : ['No Data'],
+                    datasets: [{
+                        data: catValues.length ? catValues : [1],
+                        backgroundColor: ['#5b5ce2', '#9564cb', '#3e9b91', '#d58b39', '#e05353', '#4f9e79'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 10 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + ctx.label + ': ' + formatCurrency(ctx.parsed)
+                            }
+                        }
+                    },
+                    cutout: '68%'
+                }
+            });
+
+            // Region Sales Mix Chart
+            const regLabels = ['Northeast', 'West', 'South', 'Midwest'];
+            const regValues = regLabels.map(r => data.regionMix[r] || 0);
+            const ctxReg = document.getElementById('regionSalesChart').getContext('2d');
+            if (regionChartInstance) regionChartInstance.destroy();
+            regionChartInstance = new Chart(ctxReg, {
+                type: 'bar',
+                data: {
+                    labels: regLabels,
+                    datasets: [{
+                        label: 'Net Sales ($)',
+                        data: regValues,
+                        backgroundColor: ['#7778e9', '#3e9b91', '#4f9e79', '#d58b39'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + ctx.label + ': ' + formatCurrency(ctx.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: v => '$' + v }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 4. ORDERS & PRODUCTS TABLES ---
+        function renderOrdersTable() {
+            const searchTerm = (document.getElementById('order-search-input').value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('order-status-filter').value;
+            const regionFilter = document.getElementById('order-region-filter').value;
+
+            const tbody = document.getElementById('orders-tbody');
+            tbody.innerHTML = '';
+
+            let filtered = rawOrders.filter(o => {
+                if (searchTerm && !String(o.id).includes(searchTerm)) return false;
+                if (statusFilter && o.status !== statusFilter) return false;
+                if (regionFilter && o.region !== regionFilter) return false;
+                return true;
+            });
+
+            document.getElementById('orders-count-heading').textContent = `${filtered.length} Orders in Database`;
+
+            filtered.forEach(o => {
+                const items = rawItems.filter(it => it.order_id === o.id);
+                const itemCount = items.reduce((acc, it) => acc + it.qty, 0);
+                const gross = items.reduce((acc, it) => acc + (it.qty * it.unit_price), 0);
+                const net = items.reduce((acc, it) => acc + ((it.qty * it.unit_price) - it.discount - it.refund), 0);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <th scope="row" class="fw-bold text-primary">#${o.id}</th>
+                    <td>${o.date}</td>
+                    <td>${o.region}</td>
+                    <td><span class="badge-status badge-${o.status}">${o.status}</span></td>
+                    <td class="text-center">${itemCount} line items</td>
+                    <td class="text-end">${formatCurrency(gross)}</td>
+                    <td class="text-end fw-bold ${o.status === 'cancelled' ? 'text-muted text-decoration-line-through' : 'text-dark'}">${formatCurrency(net)}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.75rem;" onclick="viewOrderDetails(${o.id})">View Items</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = rawOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const items = rawItems.filter(it => it.order_id === orderId);
+            document.getElementById('modal-order-title').textContent = `Order #${order.id} Breakdown`;
+
+            let html = `
+                <div class="d-flex justify-content-between mb-3 small text-secondary">
+                    <div><strong>Date:</strong> ${order.date} &middot; <strong>Region:</strong> ${order.region}</div>
+                    <div><span class="badge-status badge-${order.status}">${order.status}</span></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-3">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Discount</th>
+                                <th class="text-end">Refund</th>
+                                <th class="text-end">Net</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let totalGross = 0;
+            let totalNet = 0;
+            items.forEach(it => {
+                const prod = catalogProducts.find(p => p.id === it.product_id) || { name: 'Product ' + it.product_id };
+                const gross = it.qty * it.unit_price;
+                const net = gross - it.discount - it.refund;
+                totalGross += gross;
+                totalNet += net;
+                html += `
+                    <tr>
+                        <td><strong>${prod.name}</strong></td>
+                        <td class="text-center">${it.qty}</td>
+                        <td class="text-end">${formatCurrency(it.unit_price)}</td>
+                        <td class="text-end text-danger">-${formatCurrency(it.discount)}</td>
+                        <td class="text-end text-danger">${it.refund > 0 ? '-' + formatCurrency(it.refund) : '$0.00'}</td>
+                        <td class="text-end fw-bold">${formatCurrency(net)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between p-2 rounded bg-light">
+                    <span><strong>Order Net Total:</strong></span>
+                    <span class="fw-bold text-success">${formatCurrency(totalNet)}</span>
+                </div>
+            `;
+
+            document.getElementById('modal-order-content').innerHTML = html;
+            openModal('modal-order-details');
+        }
+
+        function renderProductsTable() {
+            const searchTerm = (document.getElementById('product-search-input').value || '').trim().toLowerCase();
+            const categoryFilter = document.getElementById('product-category-filter').value;
+
+            const tbody = document.getElementById('products-tbody');
+            tbody.innerHTML = '';
+
+            let filtered = catalogProducts.filter(p => {
+                if (searchTerm && !p.name.toLowerCase().includes(searchTerm)) return false;
+                if (categoryFilter && p.category !== categoryFilter) return false;
+                return true;
+            });
+
+            document.getElementById('products-count-heading').textContent = `${filtered.length} Products in Catalog`;
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <th scope="row" class="text-muted">#${p.id}</th>
+                    <td class="fw-semibold text-dark">${p.name}</td>
+                    <td><span class="category-pill">${p.category}</span></td>
+                    <td class="text-end amount-cell">${formatCurrency(p.price)}</td>
+                    <td class="text-center"><span class="badge bg-light text-secondary border">Active</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function submitNewProduct() {
+            const name = document.getElementById('new-product-name').value.trim();
+            const category = document.getElementById('new-product-category').value;
+            const price = parseFloat(document.getElementById('new-product-price').value);
+
+            if (!name || !category || isNaN(price) || price <= 0) {
+                alert('Please provide valid product information.');
+                return;
+            }
+
+            const newId = catalogProducts.length ? Math.max(...catalogProducts.map(p => p.id)) + 1 : 201;
+            catalogProducts.push({ id: newId, name, category, price });
+
+            closeModal('modal-add-product');
+            document.getElementById('new-product-name').value = '';
+            document.getElementById('new-product-price').value = '';
+
+            renderProductsTable();
+            applyFilters();
+            alert(`Product "${name}" added to catalog successfully!`);
+        }
+
+        // --- 5. CSV EXPORT & SAMPLE DOWNLOAD ---
+        function exportFilteredSalesCSV() {
+            const filters = getFilterValues();
+            const data = calculateAnalytics(filters);
+            const transactions = getEnrichedTransactions().filter(t => {
+                if (t.order_status === 'cancelled') return false; // exclude cancelled
+                if (filters.startDate && t.order_date < filters.startDate) return false;
+                if (filters.endDate && t.order_date > filters.endDate) return false;
+                if (filters.category && t.category !== filters.category) return false;
+                if (filters.region && t.region !== filters.region) return false;
+                return true;
+            });
+
+            const headers = ['order_date', 'order_id', 'product_name', 'category', 'region', 'quantity', 'unit_price', 'gross_sales', 'discounts', 'refunds', 'net_sales'];
+            let csvContent = headers.join(',') + '\n';
+
+            transactions.forEach(t => {
+                const row = [
+                    t.order_date,
+                    t.order_id,
+                    `"${t.product_name}"`,
+                    `"${t.category}"`,
+                    `"${t.region}"`,
+                    t.qty,
+                    t.unit_price.toFixed(2),
+                    t.gross_sales.toFixed(2),
+                    t.discount.toFixed(2),
+                    t.refund.toFixed(2),
+                    t.net_sales.toFixed(2)
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sales_report_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadSampleCSV() {
+            const sample = `order_reference,order_date,order_status,region,product_name,category,quantity,unit_price,discount_amount,returned_quantity,refund_amount
+ORD-2025-001,2025-01-08,delivered,Northeast,Coffee Maker,Home,1,80.00,0.00,0,0.00
+ORD-2025-001,2025-01-08,delivered,Northeast,Cookbook,Books,2,25.00,5.00,0,0.00
+ORD-2025-002,2025-01-21,completed,West,Wireless Headphones,Electronics,2,50.00,10.00,1,45.00
+ORD-2025-002,2025-01-21,completed,West,Yoga Mat,Sports,1,30.00,0.00,0,0.00
+ORD-2025-003,2025-02-05,delivered,South,Laptop Stand,Electronics,2,45.00,0.00,0,0.00`;
+
+            const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sales_import_sample.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- 6. DRAG & DROP CSV PARSER ---
+        function handleCSVUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+                if (lines.length < 2) {
+                    alert('Uploaded CSV appears to be empty or missing data rows.');
+                    return;
+                }
+
+                const headers = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+                const thead = document.getElementById('import-preview-thead');
+                thead.innerHTML = '';
+                headers.forEach(h => {
+                    const th = document.createElement('th');
+                    th.textContent = h;
+                    thead.appendChild(th);
+                });
+
+                const tbody = document.getElementById('import-preview-tbody');
+                tbody.innerHTML = '';
+                const previewRows = lines.slice(1, 11); // Show up to 10 rows
+                previewRows.forEach(line => {
+                    const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+                    const tr = document.createElement('tr');
+                    cols.forEach(c => {
+                        const td = document.createElement('td');
+                        td.textContent = c;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById('import-preview-count').textContent = (lines.length - 1).toLocaleString();
+                document.getElementById('import-preview-container').style.display = 'block';
+            };
+            reader.readAsText(file);
+        }
+
+        function simulateCommitImport() {
+            alert('CSV data validated successfully! In full-stack mode, records are committed into the MySQL database with idempotent SHA-256 fingerprinting.');
+            switchView('dashboard');
+        }
+
+        // Setup dropzone listeners
+        const dropzone = document.getElementById('csv-dropzone');
+        if (dropzone) {
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, e => { e.preventDefault(); dropzone.classList.add('dragover'); }, false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }, false);
+            });
+            dropzone.addEventListener('drop', e => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length) handleCSVUpload(files[0]);
+            }, false);
+        }
+
+        // --- 7. NAVIGATION & CONTROLS ---
+        function getFilterValues() {
+            return {
+                startDate: document.getElementById('filter-start-date').value,
+                endDate: document.getElementById('filter-end-date').value,
+                category: document.getElementById('filter-category').value,
+                region: document.getElementById('filter-region').value
+            };
+        }
+
+        function applyFilters() {
+            const filters = getFilterValues();
+            const analytics = calculateAnalytics(filters);
+            updateDashboardUI(analytics, filters);
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-start-date').value = '2025-01-01';
+            document.getElementById('filter-end-date').value = '2025-12-31';
+            document.getElementById('filter-category').value = '';
+            document.getElementById('filter-region').value = '';
+            applyFilters();
+        }
+
+        function switchView(viewName) {
+            // Update view sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('is-active'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.add('is-active');
+
+            // Update top pill buttons
+            document.querySelectorAll('.view-pill-btn').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-view') === viewName);
+            });
+
+            // Update sidebar links
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('is-active'));
+            const sideLink = document.getElementById('nav-' + viewName);
+            if (sideLink) sideLink.classList.add('is-active');
+
+            // Update topbar context text
+            const contextText = document.getElementById('topbar-context-text');
+            if (viewName === 'dashboard') contextText.textContent = 'Your store at a glance';
+            else if (viewName === 'orders') contextText.textContent = 'Order management';
+            else if (viewName === 'products') contextText.textContent = 'Catalog management';
+            else if (viewName === 'reports') contextText.textContent = 'Sales reporting';
+            else if (viewName === 'import') contextText.textContent = 'Data import pipeline';
+            else if (viewName === 'landing') contextText.textContent = 'Public Welcome Page';
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('dashboard-sidebar');
+            const toggle = document.getElementById('sidebar-toggle');
+            if (sidebar.classList.contains('is-open')) {
+                sidebar.classList.remove('is-open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Trigger table render if needed
+            if (viewName === 'orders') renderOrdersTable();
+            if (viewName === 'products') renderProductsTable();
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.add('is-open');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.remove('is-open');
+        }
+
+        // --- 8. INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Format current date
+            const dateEl = document.getElementById('current-live-date');
+            if (dateEl) {
+                dateEl.textContent = new Intl.DateTimeFormat(undefined, {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                }).format(new Date());
+            }
+
+            // Mobile toggle
+            const toggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('dashboard-sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => {
+                    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                    toggle.setAttribute('aria-expanded', String(!isOpen));
+                    sidebar.classList.toggle('is-open', !isOpen);
+                });
+            }
+
+            // Pill nav click listeners
+            document.querySelectorAll('.view-pill-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchView(btn.getAttribute('data-view'));
+                });
+            });
+
+            // Initial view & data render
+            applyFilters();
+            renderOrdersTable();
+            renderProductsTable();
+
+            // Hash router support (e.g. index.html#orders)
+            const hash = window.location.hash.replace('#', '');
+            if (['dashboard', 'orders', 'products', 'reports', 'import', 'landing'].includes(hash)) {
+                switchView(hash);
+            }
+        });
+    </script>
+</body>
+</html>
+

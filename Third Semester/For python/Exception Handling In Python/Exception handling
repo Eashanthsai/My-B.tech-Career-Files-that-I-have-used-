@@ -1,0 +1,49 @@
+What is Exception?
+Defination : 
+An Exception is an error that occurs during the execution of a program and 
+
+Error : The error that occur durning the Compilation time.
+Exception : The exceptions that occurs durong the RunTime.
+
+
+1.why do we use these?
+1.These are used to prevent the Crashing of the code.
+2.To display the user friendly error messages.
+
+*We need the 5 keywords to get hands on Exception Handling :
+    JAVA                                PYTHON
+    1.try                               1.try
+    2.catch                             2.except
+    3.finally                           3.else
+    4.throw                             4.fianlly
+    5.throws                            5.raise
+
+1.TRY     = in try block we have the risky code which meand=s ut has the chode which can arise the Exception. Try cannot be written alone.
+2.EXCEPT  = this block is used to handle the Exception htat is arised in the try block
+3.ELSE    = if there is no Exception in try block then this block will also get executed 
+4.Finally = this works everytime even though there is no exception
+5.raise   = it is used to raise the user defined Exception
+
+*The error that we get when a number is being devided by the ZERO.It is a built in exception.
+
+Types of ERRORS :
+    1.Syntax Errors
+    2.Runtime Errors / Exceptions:
+        -Built-in Exceptions
+        -user-Defined Exceptions
+
+
+Exception Types :
+
+- Zero Division Error
+- Value Error
+- Type Error
+- Name Error
+- Index Error
+- Key Error
+- Attribute Error
+- File not found Error
+- Module not found Error
+- Import Error 
+- Over flow Error
+- Recursion Error

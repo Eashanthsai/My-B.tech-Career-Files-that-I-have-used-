@@ -1,0 +1,98 @@
+Inheritence :
+        -Dragging the properties from the Parent class to Child class is known as the Inheritence.
+        -Here properties means the variables and the Methods from the Parent class.
+
+        Types of Inheritence in Python:
+        1.Single Inheritance
+                -One child class inherits from only one parent class.
+
+        2.Multilevel Inheritance
+                -A class inherits from a parent class, and that parent class also inherits from another class.
+
+        3.Hierarchical Inheritance
+                -One parent class is inherited by multiple child classes.
+
+        4.Multiple Inheritance
+                -A child class inherits properties from more than one parent class.
+                -Python supports this type of inheritance directly.
+
+        5.Hybrid Inheritance
+                -It is a combination of two or more types of inheritance.
+                -Python supports hybrid inheritance through combining different inheritance patterns.
+
+        Syntax of Inheritance in Python:
+        class ParentClass:
+                pass
+
+        class ChildClass(ParentClass):
+                pass
+
+        -The child class is written with the parent class name in parentheses.
+        -This means the child class inherits all the properties and methods of the parent class.
+
+
+Example
+
+class Animal:
+        def eat(self):
+                print("Animal Eats")
+
+class Dog(Animal):
+        def bark(self):
+                print("Dog Barks")
+
+d = Dog()
+d.eat()
+d.bark()
+
+
+Types of Inheritance in Python:
+        1.Single Inheritance :
+                -It is a type of inheritance where one child class inherits from only one parent class.
+                Example :
+                class Parent:
+                        pass
+                class Child(Parent):
+                        pass
+
+        2.Multilevel Inheritance :
+                -It is a type of inheritance where a class inherits from a parent class, and that parent class also inherits from another class.
+                Example :
+                class Grandparent:
+                        pass
+                class Parent(Grandparent):
+                        pass
+                class Child(Parent):
+                        pass
+
+        3.Hierarchical Inheritance :
+                -It is a type of inheritance where one parent class is inherited by multiple child classes.
+                Example :
+                class Parent:
+                        pass
+                class Child1(Parent):
+                        pass
+                class Child2(Parent):
+                        pass
+
+        4.Multiple Inheritance :
+                -It is a type of inheritance where one child class inherits from more than one parent class.
+                Example :
+                class Parent1:
+                        pass
+                class Parent2:
+                        pass
+                class Child(Parent1, Parent2):
+                        pass
+
+        5.Hybrid Inheritance :
+                -It is a combination of two or more types of inheritance.
+                Example :
+                class A:
+                        pass
+                class B(A):
+                        pass
+                class C(A):
+                        pass
+                class D(B, C):
+                        pass

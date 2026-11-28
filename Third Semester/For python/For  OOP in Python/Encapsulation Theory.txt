@@ -1,0 +1,25 @@
+Encapsulation :
+1. It is one of the Four pillars of the Python.
+2. Binding or Wrapping the Data is known as the Encapsulation.
+3. Encapsulation means combining the data and the methods inside a class and controlling the direct access to data.
+
+Example of Encapsulation :
+class Student:
+    def __init__(self, name, age):
+        self.__name = name
+        self.__age = age
+
+    def display(self):
+        print("Name: ", self.__name)
+        print("Age: ", self.__age)
+
+s1 = Student("Ravi", 20)
+s1.display()
+
+Explanation :
+In this example, the data (__name and __age) is hidden inside the class.
+The display() method is used to access and show the data.
+This is encapsulation because the data is protected and only accessed through methods.
+
+
+*The variables that are given like this "__variable" are known as the private variables.

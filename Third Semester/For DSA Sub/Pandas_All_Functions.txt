@@ -1,0 +1,111 @@
+PANDAS FUNCTIONS COMPLETE LIST
+
+1. Creating DataFrames
+pd.DataFrame(data)
+pd.Series(list)
+pd.read_csv("file.csv")
+pd.read_excel("file.xlsx")
+
+2. Viewing Data
+df.head()-Shows the first few rows of the DataFrame (by default, 5 rows).
+df.tail()-Shows the last few rows of the DataFrame (by default, 5 rows).
+df.shape-Tells you the number of rows and columns in the DataFrame.
+df.info()-Gives summary information about the DataFrame —like number of rows, columns, data types, and missing values.
+df.describe()-Gives statistical summary of numerical columns.
+df.columns-Returns the names of all columns in the DataFrame.
+df.index-Shows the index (row labels) of the DataFrame.By default, indexes start from 0.
+
+3. Selecting Data
+df['Column']-Used to select a single column from the DataFrame.
+df[['Column1','Column2']]
+df.loc[2]-Selects a row by its label or index name (not position).
+df.iloc[0:3]-iloc[] means index location — it always uses numbers. like slicing
+df.at[2,'Column']-Used to access a single cell (value at a specific row and column) by label name.
+df.iat[2,0]
+
+4. Filtering Data
+df[df['Age'] > 25]
+df[df['City'] == 'Delhi']
+df[(df['Age'] > 20) & (df['City'] == 'Pune')]
+
+5. Sorting Data
+df.sort_values(by='Age')
+df.sort_values(by='Age', ascending=False)
+df.sort_index()
+
+6. Adding and Removing Data
+df['NewColumn'] = [10,20,30,40,50]
+df.drop('NewColumn', axis=1, inplace=True)
+df.append(new_row, ignore_index=True)
+df.drop(3, axis=0, inplace=True)
+
+7. Updating Data
+df.loc[1, 'Age'] = 26
+df['Age'] = df['Age'] + 1
+
+8. Aggregation Functions
+df['Age'].sum()
+df['Age'].mean()
+df['Age'].max()
+df['Age'].min()
+df['Age'].count()
+df['Age'].median()
+
+9. Grouping Data
+df.groupby('City')['Age'].mean()
+df.groupby('City').size()
+df.groupby(['City','Gender']).sum()
+
+10. Handling Missing Data
+df.isnull()
+df.isnull().sum()
+df.dropna()
+df.fillna(0)
+df.fillna(df.mean())
+
+11. File Operations
+df.to_csv('output.csv', index=False)
+df.to_excel('output.xlsx', index=False)
+pd.read_csv('file.csv')
+pd.read_excel('file.xlsx')
+
+12. Renaming and Changing Columns
+df.rename(columns={'Old':'New'}, inplace=True)
+df.columns = ['A','B','C']
+
+13. Combining Data
+pd.concat([df1, df2])
+pd.merge(df1, df2, on='id')
+df1.join(df2, how='inner')
+
+14. Applying Functions
+df['Age'].apply(lambda x: x + 1)
+df.applymap(str.upper)
+
+15. Data Type Conversion
+df['Age'] = df['Age'].astype(float)
+df.dtypes
+
+16. Removing Duplicates
+df.drop_duplicates(inplace=True)
+
+17. Resetting and Setting Index
+df.reset_index(drop=True, inplace=True)
+df.set_index('Name', inplace=True)
+
+18. Value Counts
+df['City'].value_counts()
+
+19. Correlation and Statistics
+df.corr()
+df['Age'].std()
+df['Age'].var()
+| Function          | Full Name          | Description                          | Returns       |
+| `df.corr()`       | Correlation        | Relationship between numeric columns | DataFrame     |
+| `df['Age'].std()` | Standard Deviation | How much data varies from mean       | Single number |
+| `df['Age'].var()` | Variance           | Spread of data (square of std)       | Single number |
+
+
+20. String Functions
+df['City'].str.upper()
+df['City'].str.contains('Del')

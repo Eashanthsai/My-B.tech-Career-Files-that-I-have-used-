@@ -1,0 +1,18 @@
+An Expression is a sequence of characters that defines a search pattern. Regular expressions are used to perform pattern matching and "search-and-replace" functions on text. They are widely used in programming for string manipulation and validation.
+It is used to Search , match , extract , replace or validate the text.
+It is a module and it should be imported from the Library before using it.
+
+Example : 
+import re
+result = re.search("Python" , "I am learning Python")
+print(result.search())
+
+Methods:
+
+1.Search
+2.Match
+3.Find all
+4.Find iter
+5.Sub
+6.Compile
+7.Split

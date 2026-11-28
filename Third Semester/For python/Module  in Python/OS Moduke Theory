@@ -1,0 +1,98 @@
+OS Module in Python
+
+The OS module in Python is used to interact with the operating system. It allows us to work with files, folders, paths, environment variables, and system commands.
+
+What is the OS module?
+The OS module is a built-in Python module that provides functions for performing operating system-related tasks. It is useful when we want to create folders, remove files, check file existence, change directories, or get system information.
+
+Importing the OS module
+To use the OS module, we first import it:
+
+import os
+
+Common functions of the OS module
+
+1. getcwd()
+This function returns the current working directory.
+
+import os
+print(os.getcwd())
+
+2. listdir()
+This function lists all the files and folders in a directory.
+
+import os
+print(os.listdir())
+
+3. mkdir()
+This function creates a new folder.
+
+import os
+os.mkdir("new_folder")
+
+4. rmdir()
+This function removes an empty folder.
+
+import os
+os.rmdir("new_folder")
+
+5. remove()
+This function deletes a file.
+
+import os
+os.remove("example.txt")
+
+6. rename()
+This function renames a file or folder.
+
+import os
+os.rename("old_name.txt", "new_name.txt")
+
+7. path.exists()
+This function checks whether a file or folder exists.
+
+import os
+print(os.path.exists("example.txt"))
+
+8. path.join()
+This function joins two or more path components.
+
+import os
+path = os.path.join("folder", "file.txt")
+print(path)
+
+9. chdir()
+This function changes the current working directory.
+
+import os
+os.chdir("C:/Users/YourName/Documents")
+print(os.getcwd())
+
+10. system()
+This function runs a command in the operating system shell.
+
+import os
+os.system("dir")
+
+Why is the OS module important?
+The OS module is important because it helps us manage files and directories in a program. It is often used in:
+- file management
+- directory operations
+- creating backups
+- automated system tasks
+- working with paths and environment variables
+
+Important points
+- OS module is used for operating system-related tasks.
+- It can create, rename, remove, and search files and folders.
+- It helps in handling paths and directories easily.
+
+Summary
+The OS module in Python is used to interact with the computer's operating system. It provides functions to manage files, folders, and system-level operations efficiently. It is a very useful module for working with storage and directories in Python programs.
+
+Example:
+import os
+
+print(os.getcwd())
+os.mkdir("demo_folder")
+print(os.listdir())

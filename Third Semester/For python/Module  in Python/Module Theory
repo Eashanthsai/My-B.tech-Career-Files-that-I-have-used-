@@ -1,0 +1,49 @@
+Module and Package in Python
+
+Before learning about modules, we should understand what a package is.
+
+What is a package?
+A package is a folder or directory that contains Python files and sometimes subfolders. These files are called modules. A package helps us organize related code in a structured way.
+
+What is a module?
+A module is a Python file that contains code such as functions, variables, classes, or instructions for performing a specific task. It helps us reuse code and keep programs organized.
+
+Syntax:
+import module_name
+
+Example:
+import math
+print(math.sqrt(25))
+
+1. Import a specific function:
+from math import sqrt
+print(sqrt(25))
+
+2. Use a module function:
+module_name.function_name()
+
+Example:
+import math
+print(math.pow(2, 3))
+print(math.factorial(5))
+
+Important points:
+- A module is a single Python file.
+- A package is a folder that contains modules and subpackages.
+- We use the import keyword to access code from another file.
+
+Example of a package structure:
+my_package/
+    __init__.py
+    math_tools.py
+    operations.py
+
+Then you can import:
+from my_package.operations import add
+print(add(2, 3))
+
+In short:
+- Module = one file
+- Package = collection of modules and subfolders
+- import = way to use code from another module
+

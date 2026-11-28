@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+Thumbs.db
+.DS_Store
+/Third Semester/For CDCT/KAMAL RESUME-UPDATED.docx

@@ -1,0 +1,240 @@
+Pandas in Python
+
+What is Pandas
+Pandas is a powerful Python library used for data analysis and data manipulation.
+It helps to work easily with tables, spreadsheets, CSV files, and large datasets similar to Excel but with Python code.
+
+Why Pandas is Used
+Data Cleaning - Handle missing, duplicate, or incorrect data
+Data Analysis - Summarize and analyze datasets
+Data Manipulation - Add, remove, or modify columns and rows easily
+File Handling - Read and write data from CSV, Excel, JSON, SQL, etc.
+Visualization - Integrates with Matplotlib or Seaborn to make charts
+
+To Handle and Analyze Data Easily
+Pandas makes it easy to store, view, and process large amounts of data just like Excel tables.
+
+It provides DataFrames, which are powerful table-like structures where you can store rows and columns efficiently.
+
+2️ Fast Data Operations
+
+Tasks like filtering, sorting, grouping, merging, and cleaning data can be done in just a few lines of code.
+
+Pandas works much faster than manually looping through data in Python.
+
+3️ Works Well with Many File Types
+
+Pandas can easily read and write data from many sources:
+
+CSV (Comma Separated Values)
+
+Excel files (.xlsx)
+
+SQL databases
+
+JSON
+
+HTML tables
+
+This makes it perfect for data collection and automation.
+
+4 Data Cleaning and Preparation
+
+Real-world data is often messy or incomplete.
+
+Pandas helps:
+
+Remove duplicates
+
+Fill or remove missing values
+
+Rename or reorder columns
+
+Convert data types
+
+This helps prepare clean data for analysis or reporting.
+
+5️ Powerful Analysis Tools
+
+You can calculate averages, totals, correlations, trends, and statistics easily using built-in functions like:
+
+sum(), mean(), median(), std(), var(), corr()
+
+6️ Integration with Other Libraries
+
+Pandas works perfectly with other Python tools like:
+
+NumPy (for numerical operations)
+
+Matplotlib / Seaborn (for data visualization)
+
+Scikit-learn (for machine learning)
+
+This makes it a core part of data science workflows.
+
+7️ Automation and Reporting
+
+Pandas can automate repetitive tasks such as:
+
+Reading daily reports
+
+Cleaning data
+
+Generating summary files
+
+Sending results or emails automatically
+
+So it’s useful for data automation, analytics, and business reporting.
+Installing Pandas
+pip install pandas
+
+Importing Pandas
+import pandas as pd
+
+Core Data Structures in Pandas
+
+1. Series
+A Series is a one-dimensional labeled array similar to one column in Excel.
+Example
+import pandas as pd
+data = [10, 20, 30, 40]
+s = pd.Series(data)
+print(s)
+
+2. DataFrame
+A DataFrame is a two-dimensional table with rows and columns.
+For DataFrames — columns as keys, data as lists.
+Example
+data = {
+    'Name': ['Divya', 'Ravi', 'Anita'],
+    'Age': [22, 25, 23],
+    'City': ['Chennai', 'Delhi', 'Pune']
+}
+df = pd.DataFrame(data)
+print(df)
+
+Reading and Writing Files
+
+Read CSV file
+df = pd.read_csv("data.csv")
+
+Write DataFrame to CSV
+df.to_csv("output.csv", index=False)
+
+Read Excel file
+df = pd.read_excel("data.xlsx")
+
+Write Excel file
+df.to_excel("output.xlsx", index=False)
+
+Accessing Data
+
+View first or last rows
+df.head()
+df.tail(3)
+
+Access a column
+df['Name']
+
+Access multiple columns
+df[['Name', 'City']]
+
+Access row by index
+df.iloc[1]
+df.loc[0]
+
+Editing Data
+
+Add new column
+df['Salary'] = [50000, 60000, 55000]
+
+Delete a column
+df.drop('City', axis=1, inplace=True)
+
+Rename columns
+df.rename(columns={'Name': 'Employee'}, inplace=True)
+
+Change a value
+df.loc[1, 'Age'] = 26
+
+Filtering Data
+
+Filter rows with condition
+df[df['Age'] > 23]
+
+Multiple conditions
+df[(df['Age'] > 22) & (df['City'] == 'Delhi')]
+
+Handling Missing Data
+
+Detect missing values
+df.isnull()
+
+Fill missing values
+df.fillna(0, inplace=True)
+
+Remove rows with missing values
+df.dropna(inplace=True)
+
+Grouping and Aggregation
+data = {
+    'City': ['Chennai', 'Delhi', 'Pune', 'Delhi', 'Pune'],
+    'Sales': [200, 150, 100, 180, 120]
+}
+df = pd.DataFrame(data)
+grouped = df.groupby('City')['Sales'].sum()
+print(grouped)
+
+Sorting Data
+df.sort_values(by='Age', ascending=False, inplace=True)
+
+Descriptive Statistics
+df.describe()
+df.info()
+df.shape
+
+Combining Data
+
+Concatenate vertically
+pd.concat([df1, df2])
+
+Merge horizontally
+pd.merge(df1, df2, on='ID')
+
+Exporting Data
+df.to_csv('file.csv')
+df.to_excel('file.xlsx')
+df.to_json('file.json')
+
+Basic Plotting
+import matplotlib.pyplot as plt
+df['Age'].plot(kind='bar')
+plt.show()
+
+import pandas as pd
+
+# Create a sample DataFrame
+data = {
+    'Name': ['Divya', 'Ravi', 'Anita', 'Kiran', 'Meena'],
+    'Age': [22, 25, 23, 28, 21],
+    'City': ['Chennai', 'Delhi', 'Pune', 'Mumbai', 'Hyderabad']
+}
+
+df = pd.DataFrame(data)
+
+# Print the entire DataFrame
+print("Full DataFrame:")
+print(df)
+
+print("\nPeople whose age is greater than 23:")
+print(df[df['Age'] > 23])
+
+
+
+
+Summary
+Series - One dimensional labeled array
+DataFrame - Two dimensional table of rows and columns
+Common Functions - read_csv, to_csv, head, tail, loc, iloc, drop, groupby
+Uses - Data cleaning, analysis, reporting
+Integrations - Works with NumPy, Matplotlib, and SQL

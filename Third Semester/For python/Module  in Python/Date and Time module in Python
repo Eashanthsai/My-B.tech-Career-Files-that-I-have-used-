@@ -1,0 +1,123 @@
+Date and Time Module in Python
+
+Python provides built-in modules to work with date and time values. The most commonly used module is datetime.
+
+What is the datetime module?
+The datetime module in Python is used to work with dates, times, and both together. It helps us create, format, compare, and manipulate date and time values in our programs.
+
+The datetime module has classes such as:
+- date: used for working with dates only
+- time: used for working with time only
+- datetime: used for both date and time together
+- timedelta: used to perform arithmetic with dates and times
+
+1. Importing the module
+To use date and time features, we first import the datetime module.
+
+import datetime
+
+2. Getting the current date and time
+We can get the current system date and time using datetime.datetime.now().
+
+import datetime
+
+current = datetime.datetime.now()
+print(current)
+
+This prints the current date and time in the format:
+YYYY-MM-DD HH:MM:SS.microseconds
+
+3. Getting the current date
+To get only the current date, use datetime.date.today().
+
+import datetime
+
+today = datetime.date.today()
+print(today)
+
+4. Creating a date object
+We can create a specific date using the date() class.
+
+from datetime import date
+
+my_date = date(2026, 10, 5)
+print(my_date)
+
+5. Creating a datetime object
+We can create a specific date and time using datetime().
+
+from datetime import datetime
+
+my_datetime = datetime(2026, 10, 5, 14, 30, 0)
+print(my_datetime)
+
+6. Formatting dates and times
+The strftime() method is used to format date and time into readable strings.
+
+from datetime import datetime
+
+now = datetime.now()
+print(now.strftime("%Y-%m-%d %H:%M:%S"))
+
+Common format codes:
+- %Y -> year (2026)
+- %m -> month (01-12)
+- %d -> day (01-31)
+- %H -> hour (00-23)
+- %M -> minute (00-59)
+- %S -> second (00-59)
+
+7. Parsing a date string
+The strptime() method converts a string into a datetime object.
+
+from datetime import datetime
+
+date_string = "2026-10-05 14:30:00"
+date_obj = datetime.strptime(date_string, "%Y-%m-%d %H:%M:%S")
+print(date_obj)
+
+8. Working with time difference
+The timedelta class is used to add or subtract days, hours, minutes, or seconds.
+
+from datetime import datetime, timedelta
+
+now = datetime.now()
+future = now + timedelta(days=7)
+print(future)
+
+This helps in calculating future or past dates.
+
+9. Comparing dates and times
+We can compare date and datetime objects directly.
+
+from datetime import date
+
+first = date(2026, 10, 1)
+second = date(2026, 10, 5)
+
+print(first < second)
+
+10. Importance of the datetime module
+The datetime module is very useful in:
+- applications with schedules and reminders
+- event management systems
+- log files and timestamps
+- age calculation
+- booking and reservation software
+
+Summary
+The datetime module in Python is used to handle date and time values efficiently. It provides classes like date, time, datetime, and timedelta, which help us create, format, compare, and manipulate time-related data in a program.
+
+In short:
+- date = only date
+- time = only time
+- datetime = both date and time
+- timedelta = difference between dates or times
+
+Example:
+from datetime import datetime, timedelta
+
+now = datetime.now()
+print("Current time:", now)
+print("After 5 days:", now + timedelta(days=5))
+

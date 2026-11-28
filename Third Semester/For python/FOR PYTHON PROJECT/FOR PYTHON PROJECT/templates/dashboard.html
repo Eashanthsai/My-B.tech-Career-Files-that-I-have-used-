@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | E-Commerce BI{% endblock %}
+
+{% block content %}
+<div class="dashboard-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">BUSINESS INTELLIGENCE / SALES</p>
+        <h1 class="display-6 fw-semibold mb-2">Sales overview</h1>
+        <p class="text-secondary mb-0">A clear view of revenue, orders, and sales mix.</p>
+    </div>
+    <form class="filter-panel d-flex flex-column flex-sm-row flex-wrap align-items-sm-end gap-2" method="get" action="{{ url_for('dashboard') }}" data-loading-label="Updating dashboard">
+        <div>
+            <label class="form-label small fw-semibold" for="start_date">From</label>
+            <input class="form-control" type="date" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div>
+            <label class="form-label small fw-semibold" for="end_date">To</label>
+            <input class="form-control" type="date" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div>
+            <label class="form-label small fw-semibold" for="category">Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="">All categories</option>
+                {% for category in filter_options.categories %}
+                <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label small fw-semibold" for="region">Region</label>
+            <select class="form-select" id="region" name="region">
+                <option value="">All regions</option>
+                {% for region in filter_options.regions %}
+                <option value="{{ region }}" {% if region == selected_region %}selected{% endif %}>{{ region }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary px-4" type="submit">Apply</button>
+        <button
+            class="btn btn-outline-primary"
+            type="submit"
+            formaction="{{ url_for('export_sales_csv') }}"
+            formmethod="get"
+        >Export CSV</button>
+        {% if start_date or end_date or selected_category or selected_region %}
+        <a class="btn btn-light" href="{{ url_for('dashboard') }}">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="section-title mb-0">Key performance indicators</h2>
+    <span class="text-secondary small">
+        {% if start_date or end_date %}
+            Filtered period
+        {% else %}
+            All available dates
+        {% endif %}
+    </span>
+</div>
+<section class="row g-3 mb-4" aria-label="Key performance indicators">
+    <div class="col-12 col-sm-6 col-xl">
+        <article class="kpi-card h-100">
+            <p class="kpi-label">NET REVENUE</p>
+            <p class="kpi-value">${{ "{:,.2f}".format(analytics.summary.net_sales) }}</p>
+            <p class="kpi-note">After discounts and recorded refunds</p>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <article class="kpi-card h-100">
+            <p class="kpi-label">ELIGIBLE ORDERS</p>
+            <p class="kpi-value">{{ "{:,}".format(analytics.summary.eligible_order_count) }}</p>
+            <p class="kpi-note">Completed and delivered orders</p>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <article class="kpi-card h-100">
+            <p class="kpi-label">AVERAGE ORDER VALUE</p>
+            <p class="kpi-value">
+                {% if analytics.summary.average_order_value is not none %}
+                    ${{ "{:,.2f}".format(analytics.summary.average_order_value) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </p>
+            <p class="kpi-note">Net revenue per eligible order</p>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <article class="kpi-card h-100">
+            <p class="kpi-label">PRODUCTS IN CATALOG</p>
+            <p class="kpi-value">{{ "{:,}".format(product_count) }}</p>
+            <p class="kpi-note">
+                {% if selected_category %}
+                    Catalog products in {{ selected_category }}
+                {% else %}
+                    Distinct products available
+                {% endif %}
+            </p>
+        </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+        <article class="kpi-card h-100">
+            <p class="kpi-label">MOM REVENUE GROWTH</p>
+            {% if analytics.month_over_month_growth.status == "calculated" %}
+            <p class="kpi-value">
+                {{ "{:+.2f}".format(analytics.month_over_month_growth.growth_percent) }}%
+            </p>
+            {% elif analytics.month_over_month_growth.status == "zero_previous_month_revenue" %}
+            <p class="kpi-value">N/A</p>
+            <p class="kpi-note">No previous-month revenue</p>
+            {% else %}
+            <p class="kpi-value">N/A</p>
+            <p class="kpi-note">Insufficient monthly history</p>
+            {% endif %}
+            {% if analytics.month_over_month_growth.current_month %}
+            <p class="kpi-comparison mb-0">
+                {{ analytics.month_over_month_growth.current_month }}:
+                {% if analytics.month_over_month_growth.current_revenue is not none %}
+                    ${{ "{:,.2f}".format(analytics.month_over_month_growth.current_revenue) }}
+                {% else %}
+                    N/A
+                {% endif %}
+                <br>
+                {{ analytics.month_over_month_growth.previous_month }}:
+                {% if analytics.month_over_month_growth.previous_revenue is not none %}
+                    ${{ "{:,.2f}".format(analytics.month_over_month_growth.previous_revenue) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </p>
+            {% endif %}
+            {% if start_date or end_date %}
+            <p class="kpi-note mb-0">Revenue reflects the selected date range; boundary months may be partial.</p>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+    <h2 class="section-title mb-0">Business insights</h2>
+    <span class="text-secondary small">Descriptive observations from the selected data</span>
+</div>
+<section class="row g-3 mb-4" aria-label="Business insights">
+    {% if analytics.insights %}
+        {% for insight in analytics.insights %}
+        <div class="col-12 col-md-6 col-xl-3">
+            <article class="insight-card h-100">
+                <p class="eyebrow mb-2">{{ insight.title }}</p>
+                <p class="mb-0">{{ insight.message }}</p>
+            </article>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="empty-state">No eligible sales are available to generate insights for these filters.</div>
+        </div>
+    {% endif %}
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+    <h2 class="section-title mb-0">Revenue and sales mix</h2>
+    <span class="text-secondary small">USD · Cancelled orders excluded</span>
+</div>
+<section class="row g-3 mb-4" aria-label="Sales charts">
+    {% set category_chart_description = "Net sales for the selected category." if selected_category else "Net sales across categories." %}
+    {% set region_chart_description = "Net sales for the selected region." if selected_region else "Compare net revenue across regions." %}
+    {% if selected_region %}
+        {% set category_chart_description = category_chart_description ~ " Within " ~ selected_region ~ "." %}
+    {% endif %}
+    {% if selected_category %}
+        {% set region_chart_description = region_chart_description ~ " Within " ~ selected_category ~ "." %}
+    {% endif %}
+    {% set chart_definitions = [
+        ("monthly-revenue", "Monthly revenue", "Revenue over time for the current filters, with month-over-month growth shown below."),
+        ("category-sales", "Sales by category", category_chart_description),
+        ("region-sales", "Sales by region", region_chart_description)
+    ] %}
+    {% for chart_name, title, description in chart_definitions %}
+    <div class="{% if chart_name == 'monthly-revenue' %}col-12{% else %}col-12 col-xl-6{% endif %}">
+        <article class="chart-card h-100">
+            <div class="chart-heading">
+                <div>
+                    <h3 class="h5 mb-1">{{ title }}</h3>
+                    <p class="text-secondary small mb-0">{{ description }}</p>
+                </div>
+            </div>
+            <img
+                class="chart-image"
+                src="{{ url_for('chart_image', chart_name=chart_name, start_date=start_date or none, end_date=end_date or none, category=selected_category or none, region=selected_region or none) }}"
+                alt="{{ title }} Matplotlib chart"
+                loading="lazy"
+            >
+            <div class="chart-fallback" hidden role="status">
+                <p class="mb-0">This chart could not be loaded. Refresh the page to try again.</p>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+    <h2 class="section-title mb-0">Top 5 best-selling products</h2>
+    <span class="text-secondary small">Eligible orders only · ranked by quantity sold</span>
+</div>
+<section class="row g-3 mb-4">
+    <div class="col-12">
+        <article class="data-card">
+            {% if analytics.top_products %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Product</th>
+                            <th scope="col">Category</th>
+                            <th class="text-end" scope="col">Qty sold</th>
+                            <th class="text-end" scope="col">Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in analytics.top_products %}
+                        <tr>
+                            <th scope="row">{{ loop.index }}</th>
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td class="text-end">{{ "{:,}".format(product.total_quantity) }}</td>
+                            <td class="text-end">${{ "{:,.2f}".format(product.revenue) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state mb-0">No qualifying sales for this date range.</p>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+    <h2 class="section-title mb-0">Revenue details</h2>
+    <span class="text-secondary small">Gross sales − discounts − refunds = net sales</span>
+</div>
+<section class="row g-3 mb-4">
+    <div class="col-12 col-xl-7">
+        <article class="data-card h-100">
+            <h3 class="h5 mb-3">Monthly revenue and growth</h3>
+            {% if analytics.monthly_revenue %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Month</th><th class="text-end" scope="col">Net revenue</th><th class="text-end" scope="col">MoM growth</th></tr></thead>
+                    <tbody>
+                    {% for month in analytics.monthly_revenue %}
+                        <tr>
+                            <th scope="row">{{ month.month }}</th>
+                            <td class="text-end">${{ "{:,.2f}".format(month.revenue) }}</td>
+                            <td class="text-end">
+                                {% if month.month_over_month_growth_percent is not none %}
+                                    {{ "{:+.2f}".format(month.month_over_month_growth_percent) }}%
+                                {% else %}
+                                    <span class="text-secondary">N/A</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state mb-0">No eligible revenue for this date range.</p>
+            {% endif %}
+        </article>
+    </div>
+    <div class="col-12 col-xl-5">
+        <article class="data-card h-100">
+            <h3 class="h5 mb-3">Sales by category</h3>
+            {% if analytics.category_sales %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Category</th><th class="text-end" scope="col">Net sales</th></tr></thead>
+                    <tbody>
+                    {% for row in analytics.category_sales %}
+                        <tr><th scope="row">{{ row.category }}</th><td class="text-end">${{ "{:,.2f}".format(row.net_sales) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state mb-0">No category sales for this date range.</p>
+            {% endif %}
+        </article>
+    </div>
+    <div class="col-12">
+        <article class="data-card">
+            <h3 class="h5 mb-3">Sales by region</h3>
+            {% if analytics.region_sales %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Region</th><th class="text-end" scope="col">Gross sales</th><th class="text-end" scope="col">Discounts</th><th class="text-end" scope="col">Refunds</th><th class="text-end" scope="col">Net sales</th></tr></thead>
+                    <tbody>
+                    {% for row in analytics.region_sales %}
+                        <tr>
+                            <th scope="row">{{ row.region }}</th>
+                            <td class="text-end">${{ "{:,.2f}".format(row.gross_sales) }}</td>
+                            <td class="text-end">${{ "{:,.2f}".format(row.discounts) }}</td>
+                            <td class="text-end">${{ "{:,.2f}".format(row.refunds) }}</td>
+                            <td class="text-end fw-semibold">${{ "{:,.2f}".format(row.net_sales) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state mb-0">No regional sales for this date range.</p>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<footer class="dashboard-footer mt-5 pt-3">
+    <p class="small text-secondary mb-0">
+        Net revenue includes completed and delivered orders only. Discounts and recorded refunds are deducted once; taxes and shipping are excluded.
+    </p>
+</footer>
+</section>
+{% endblock %}

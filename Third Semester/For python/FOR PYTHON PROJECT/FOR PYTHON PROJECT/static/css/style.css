@@ -1,0 +1,225 @@
+:root {
+    color-scheme: light;
+    --ink: #17253b;
+    --muted: #68778d;
+    --line: #e5eaf1;
+    --surface: #ffffff;
+    --canvas: #f5f7fb;
+    --blue: #2459d3;
+}
+
+body {
+    color: var(--ink);
+    background: var(--canvas) !important;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.dashboard-nav {
+    min-height: 62px;
+    background: #14243d;
+}
+
+.dashboard-container {
+    width: min(100% - 2rem, 1440px);
+    margin-inline: auto;
+}
+
+.dashboard-header {
+    padding: 0.25rem 0 1rem;
+}
+
+.eyebrow,
+.kpi-label {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+}
+
+.eyebrow {
+    color: var(--blue);
+}
+
+.filter-panel {
+    padding: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgb(24 42 72 / 4%);
+}
+
+.filter-panel .form-label {
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+}
+
+.filter-panel .form-control,
+.filter-panel .form-select {
+    min-width: 150px;
+    border-color: var(--line);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--blue);
+    --bs-btn-border-color: var(--blue);
+    --bs-btn-hover-bg: #1d48ae;
+    --bs-btn-hover-border-color: #1d48ae;
+}
+
+.section-title {
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+.kpi-card,
+.chart-card,
+.data-card,
+.insight-card {
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgb(24 42 72 / 4%);
+}
+
+.kpi-card {
+    padding: 1.25rem 1.35rem;
+}
+
+.kpi-label {
+    margin-bottom: 0.8rem;
+}
+
+.kpi-value {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.kpi-note {
+    margin: 0.65rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.kpi-comparison {
+    margin-top: 0.65rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.chart-card,
+.data-card,
+.insight-card {
+    padding: 1.25rem;
+}
+
+.landing-hero {
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    background:
+        radial-gradient(circle at 90% 10%, rgb(36 89 211 / 10%), transparent 34%),
+        var(--surface);
+}
+
+.landing-summary {
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: rgb(255 255 255 / 82%);
+}
+
+.landing-summary li {
+    padding-block: 0.4rem;
+    color: var(--muted);
+}
+
+.insight-card {
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgb(24 42 72 / 4%);
+    padding: 1.1rem 1.2rem;
+}
+
+form .form-control,
+form .form-select,
+form .input-group-text {
+    border-color: var(--line);
+}
+
+form .invalid-feedback {
+    display: block;
+}
+
+.chart-heading {
+    min-height: 3.3rem;
+}
+
+.chart-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+    object-fit: contain;
+}
+
+.chart-fallback,
+.empty-state {
+    display: grid;
+    min-height: 150px;
+    place-items: center;
+    padding: 1.5rem;
+    border: 1px dashed #cbd5e1;
+    border-radius: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+.chart-fallback[hidden] {
+    display: none;
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ink);
+    font-size: 0.9rem;
+}
+
+.table thead th {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.dashboard-footer {
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-container {
+        width: min(100% - 1.25rem, 1440px);
+    }
+
+    .filter-panel,
+    .filter-panel > div,
+    .filter-panel .form-control,
+    .filter-panel .form-select,
+    .filter-panel .btn {
+        width: 100%;
+    }
+
+    .chart-card,
+    .data-card,
+    .insight-card {
+        padding: 1rem;
+    }
+
+    .chart-image {
+        min-height: 180px;
+    }
+}

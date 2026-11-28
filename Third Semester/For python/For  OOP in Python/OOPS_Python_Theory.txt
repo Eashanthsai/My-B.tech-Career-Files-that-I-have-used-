@@ -1,0 +1,38 @@
+OOP : Object Oriented Programming
+        1.The OOP always depends on Classes and Objects.
+
+Class = Class is a BluePrint for Creating the object.
+Syntax = Class ClassName
+Rules :
+1.Class follows attributes and methods.
+
+Object = it is a real world entity or instance of the class.
+Syntax for Object = 
+        ObjectName  = ClassName()
+
+
+OOP is used to Reuse and restricting the Reputation of the code.
+__init__ :
+        1.It is a built in method.
+        2.It is used assign to the values to the attributes in the Class.
+        3.When the object is created the Values are assigned to the Attributes automatically.
+        4.It is used to write a Constructor method 
+
+Syntax of __init__ method :
+        class ClassName:
+                def __init__(self, attribute1, attribute2):
+                        self.attribute1 = attribute1
+                        self.attribute2 = attribute2
+
+
+SELF :  It is a keyword used as the reference of a Present Variable or methods .It is the reference of the Object.
+
+__str__() Method in Python :
+        It is a special method in Python that defines what should be displayed when an object is printed or converted into a string using print() or str().
+
+Syntax of __str__() method :
+        class ClassName:
+                def __str__(self):
+                        return "String representation of the object"
+
+This method is used to show the meaningful details of an object in a readable format.
